@@ -1,0 +1,412 @@
+using System;
+
+
+
+public class RoomBookingSystem
+{
+    public void CheckAvailability(int roomNumber)
+    {
+        Console.WriteLine($"Проверка доступности номера {roomNumber}");
+    }
+
+    public void BookRoom(int roomNumber)
+    {
+        Console.WriteLine($"Номер {roomNumber} забронирован");
+    }
+
+    public void CancelBooking(int roomNumber)
+    {
+        Console.WriteLine($"Бронирование номера {roomNumber} отменено");
+    }
+}
+
+
+public class RestaurantSystem
+{
+    public void BookTable(int tableNumber)
+    {
+        Console.WriteLine($"Стол {tableNumber} забронирован");
+    }
+
+    public void OrderFood(string dish)
+    {
+        Console.WriteLine($"Заказано блюдо: {dish}");
+    }
+}
+
+public class EventManagementSystem
+{
+    public void BookHall(string hall)
+    {
+        Console.WriteLine($"Забронирован зал: {hall}");
+    }
+
+    public void OrderEquipment(string equipment)
+    {
+        Console.WriteLine($"Заказано оборудование: {equipment}");
+    }
+}
+
+
+public class CleaningService
+{
+    public void ScheduleCleaning(int roomNumber)
+    {
+        Console.WriteLine($"Уборка запланирована для номера {roomNumber}");
+    }
+
+    public void PerformCleaning(int roomNumber)
+    {
+        Console.WriteLine($"Уборка выполнена в номере {roomNumber}");
+    }
+}
+
+
+public class TaxiService
+{
+    public void CallTaxi()
+    {
+        Console.WriteLine("Такси вызвано");
+    }
+}
+
+
+public class HotelFacade
+{
+    private RoomBookingSystem roomSystem;
+    private RestaurantSystem restaurant;
+    private EventManagementSystem eventSystem;
+    private CleaningService cleaning;
+    private TaxiService taxi;
+
+    public HotelFacade(
+        RoomBookingSystem roomSystem,
+        RestaurantSystem restaurant,
+        EventManagementSystem eventSystem,
+        CleaningService cleaning,
+        TaxiService taxi)
+    {
+        this.roomSystem = roomSystem;
+        this.restaurant = restaurant;
+        this.eventSystem = eventSystem;
+        this.cleaning = cleaning;
+        this.taxi = taxi;
+    }
+
+  
+    public void BookRoomWithServices(int roomNumber, string dish)
+    {
+        Console.WriteLine("\n=== Бронирование номера с услугами ===");
+        roomSystem.CheckAvailability(roomNumber);
+        roomSystem.BookRoom(roomNumber);
+        restaurant.OrderFood(dish);
+        cleaning.ScheduleCleaning(roomNumber);
+    }
+
+
+    public void OrganizeEvent(string hall, string equipment, int roomNumber)
+    {
+        Console.WriteLine("\n=== Организация мероприятия ===");
+        eventSystem.BookHall(hall);
+        eventSystem.OrderEquipment(equipment);
+
+        roomSystem.CheckAvailability(roomNumber);
+        roomSystem.BookRoom(roomNumber);
+    }
+
+    public void BookRestaurantWithTaxi(int tableNumber)
+    {
+        Console.WriteLine("\n=== Бронирование ресторана ===");
+        restaurant.BookTable(tableNumber);
+        taxi.CallTaxi();
+    }
+
+    public void CancelRoom(int roomNumber)
+    {
+        Console.WriteLine("\n=== Отмена бронирования ===");
+        roomSystem.CancelBooking(roomNumber);
+    }
+
+
+    public void RequestCleaning(int roomNumber)
+    {
+        Console.WriteLine("\n=== Запрос уборки ===");
+        cleaning.PerformCleaning(roomNumber);
+    }
+}
+
+
+
+class Program
+{
+    static void Main(string[] args)
+    {
+
+        var room = new RoomBookingSystem();
+        var restaurant = new RestaurantSystem();
+        var events = new EventManagementSystem();
+        var cleaning = new CleaningService();
+        var taxi = new TaxiService();
+
+        var hotel = new HotelFacade(room, restaurant, events, cleaning, taxi);
+
+
+        hotel.BookRoomWithServices(101, "Стейк");
+
+        hotel.OrganizeEvent("Конференц-зал A", "Проектор", 202);
+
+        hotel.BookRestaurantWithTaxi(5);
+
+
+        hotel.RequestCleaning(101);
+ 
+        hotel.CancelRoom(101);
+    }
+}
+
+//2 задание 
+
+
+public abstract class OrganizationComponent
+{
+    public string Name { get; set; }
+
+    public OrganizationComponent(string name)
+    {
+        Name = name;
+    }
+
+    public virtual void Add(OrganizationComponent component)
+    {
+        throw new NotImplementedException();
+    }
+
+    public virtual void Remove(OrganizationComponent component)
+    {
+        throw new NotImplementedException();
+    }
+
+    public abstract void Display(int depth = 0);
+    public abstract double GetBudget();
+    public abstract int GetEmployeeCount();
+    public abstract OrganizationComponent Find(string name);
+    public abstract List<Employee> GetAllEmployees();
+}
+
+
+
+public class Employee : OrganizationComponent
+{
+    public string Position { get; set; }
+    protected double salary;
+
+    public Employee(string name, string position, double salary)
+        : base(name)
+    {
+        Position = position;
+        this.salary = salary;
+    }
+
+    public virtual void SetSalary(double newSalary)
+    {
+        salary = newSalary;
+    }
+
+    public override void Display(int depth = 0)
+    {
+        Console.WriteLine(new string('-', depth) + $" {Name} ({Position}) - {salary}");
+    }
+
+    public override double GetBudget()
+    {
+        return salary;
+    }
+
+    public override int GetEmployeeCount()
+    {
+        return 1;
+    }
+
+    public override OrganizationComponent Find(string name)
+    {
+        return Name == name ? this : null;
+    }
+
+    public override List<Employee> GetAllEmployees()
+    {
+        return new List<Employee> { this };
+    }
+}
+
+
+
+public class Contractor : Employee
+{
+    public Contractor(string name, string position, double payment)
+        : base(name, position, payment) { }
+
+    public override double GetBudget()
+    {
+        return 0; 
+    }
+
+    public override void Display(int depth = 0)
+    {
+        Console.WriteLine(new string('-', depth) + $" {Name} ({Position}, контрактор) - {salary}");
+    }
+}
+
+
+public class Department : OrganizationComponent
+{
+    private List<OrganizationComponent> components = new List<OrganizationComponent>();
+
+    public Department(string name) : base(name) { }
+
+    public override void Add(OrganizationComponent component)
+    {
+        if (components.Contains(component))
+        {
+            Console.WriteLine($"⚠ {component.Name} уже есть в {Name}");
+            return;
+        }
+
+        components.Add(component);
+    }
+
+    public override void Remove(OrganizationComponent component)
+    {
+        if (!components.Contains(component))
+        {
+            Console.WriteLine($"⚠ {component.Name} не найден в {Name}");
+            return;
+        }
+
+        components.Remove(component);
+    }
+
+    public override void Display(int depth = 0)
+    {
+        Console.WriteLine(new string('-', depth) + $" Отдел: {Name}");
+
+        foreach (var component in components)
+        {
+            component.Display(depth + 2);
+        }
+    }
+
+    public override double GetBudget()
+    {
+        double total = 0;
+
+        foreach (var component in components)
+        {
+            total += component.GetBudget();
+        }
+
+        return total;
+    }
+
+    public override int GetEmployeeCount()
+    {
+        int count = 0;
+
+        foreach (var component in components)
+        {
+            count += component.GetEmployeeCount();
+        }
+
+        return count;
+    }
+
+    public override OrganizationComponent Find(string name)
+    {
+        if (Name == name) return this;
+
+        foreach (var component in components)
+        {
+            var found = component.Find(name);
+            if (found != null) return found;
+        }
+
+        return null;
+    }
+
+    public override List<Employee> GetAllEmployees()
+    {
+        var list = new List<Employee>();
+
+        foreach (var component in components)
+        {
+            list.AddRange(component.GetAllEmployees());
+        }
+
+        return list;
+    }
+}
+
+
+class Program
+{
+    static void Main(string[] args)
+    {
+    
+        Department company = new Department("Компания");
+
+        Department it = new Department("IT отдел");
+        Department hr = new Department("HR отдел");
+
+        company.Add(it);
+        company.Add(hr);
+
+        // сотрудники
+        Employee dev1 = new Employee("Али", "Разработчик", 3000);
+        Employee dev2 = new Employee("Мадина", "Разработчик", 3200);
+        Contractor temp = new Contractor("Иван", "Тестировщик", 1500);
+
+        Employee hr1 = new Employee("Оля", "HR", 2000);
+
+        it.Add(dev1);
+        it.Add(dev2);
+        it.Add(temp);
+
+        hr.Add(hr1);
+
+   
+        Department subDept = new Department("Backend команда");
+        it.Add(subDept);
+
+        Employee dev3 = new Employee("Нур", "Backend", 3500);
+        subDept.Add(dev3);
+
+    
+        Console.WriteLine("\n=== СТРУКТУРА ===");
+        company.Display();
+
+        Console.WriteLine($"\nБюджет компании: {company.GetBudget()}");
+
+  
+        Console.WriteLine($"Количество сотрудников: {company.GetEmployeeCount()}");
+
+ 
+        Console.WriteLine("\n=== Поиск ===");
+        var found = company.Find("Мадина");
+        if (found != null)
+            found.Display();
+
+ 
+        Console.WriteLine("\n=== Изменение зарплаты ===");
+        dev1.SetSalary(4000);
+
+        Console.WriteLine($"Новый бюджет компании: {company.GetBudget()}");
+
+        
+        Console.WriteLine("\n=== Все сотрудники IT ===");
+        var employees = it.GetAllEmployees();
+
+        foreach (var emp in employees)
+        {
+            Console.WriteLine($"{emp.Name} - {emp.Position}");
+        }
+    }
+}
